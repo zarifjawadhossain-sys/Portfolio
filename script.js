@@ -21,12 +21,49 @@ const CONTENT = {
   ],
   // add photos: { src: "assets/work-01.webp", title: "Title" }  (leave src empty for a placeholder)
   work: [
+    { src: "assets/moment-01.webp", title: "Where it all started · Presentation Champs Season 2" },
+    { src: "assets/moment-02.webp", title: "Team Amazons Mid Life Crisis with KB Ma’am" },
+    { src: "assets/moment-03.webp", title: "EWUIFC" },
+    { src: "assets/moment-04.webp", title: "With the volunteers of UDDOKTA101" },
+    { src: "assets/moment-05.webp", title: "Fellow ELEVATE 3.0 · Perfetti Van Melle" },
+    { src: "assets/moment-06.webp", title: "Appreciation post by EWUIFC" },
+    { src: "assets/moment-07.webp", title: "With Don Sumdany" },
+    { src: "assets/moment-08.webp", title: "With Ador Bhaia at Rise Above All" },
+    { src: "assets/moment-09.webp", title: "Volunteers of TEDxBanani" },
+    { src: "assets/moment-10.webp", title: "Volunteers · International Supply Chain Conference, EWU" },
+    { src: "assets/moment-11.webp", title: "With ZMD Sir" },
+    { src: "assets/moment-12.webp", title: "Booth duty · International Supply Chain Conference, EWU" },
+    { src: "assets/moment-13.webp", title: "Champions of Intra Growthade’26" },
+    { src: "assets/moment-14.webp", title: "Econprodigy · 8th Edition" },
     { src: "assets/work-01.webp", title: "TEDxBanani team" },
     { src: "assets/work-02.webp", title: "Perfetti van Melle, Dhaka" },
     { src: "assets/work-03.webp", title: "BizCase S1 · 1st Runners Up" },
     { src: "assets/work-04.webp", title: "Econprodigy · 8th edition" },
     { src: "assets/work-05.webp", title: "Campus Ambassador · Infogram" },
     { src: "assets/work-06.webp", title: "EWU Investment & Finance Club" }
+  ],
+  roles: [
+    ["Campus Ambassador", "ELEVATE 3.0 | Perfetti Van Melle"],
+    ["Campus Ambassador", "InfoGram"],
+    ["Campus Ambassador", "Huawei Bangladesh"],
+    ["Co-Ordinator", "Hult Prize at East West University"],
+    ["Volunteer", "TEDxBanani"],
+    ["General Member", "EWU Investment & Finance Club"],
+    ["MKT major", "East West University"]
+  ],
+  driveFolder: "https://drive.google.com/drive/folders/1mF8LYcYTkc-K9IztUuoVKfgpttTeKN2F",
+  // paste a Google Drive FILE link per video (Share > Anyone with the link > Copy link)
+  videos: [
+    { drive: "https://drive.google.com/file/d/1oFd0UWeCg74XF_XjmQ6WmjE79lctIrVx/view", title: "Video 01" },
+    { drive: "https://drive.google.com/file/d/1WObAL6CvUYkL74hACEliJ3-RKgCU7zpE/view", title: "Video 02" },
+    { drive: "https://drive.google.com/file/d/1wyYoUE1GeDEe-rnaTE_QE4UN0aafpwhX/view", title: "Video 03" },
+    { drive: "https://drive.google.com/file/d/13Q5-mylbE-8P_6unYju1JaDsDqHFqobm/view", title: "Video 04" },
+    { drive: "https://drive.google.com/file/d/1oulvzMe8Kul0djsB4TxFHjVXtmgJaW2H/view", title: "Video 05" },
+    { drive: "https://drive.google.com/file/d/1FQ27PGdkQ7T0c_b9SN8Gzu8xy-SwJxld/view", title: "Video 06" },
+  ],
+  // corporate photography: { src: "assets/corp-01.webp", title: "Event name" }
+  corporate: [
+    // { src: "assets/corp-01.webp", title: "East West University event" },
   ],
   email: "zarifjawadhossain@gmail.com",
   whatsapp: "8801601045697", whatsappShown: "01601045697",
@@ -54,9 +91,15 @@ const strapStr = (C.cardJob + " • " + C.cardName + " • ").toUpperCase().repe
 $("#strapText").textContent = strapStr;
 const sk = C.skills.map(s => `<span>${s}</span>`).join("");
 $("#strip").innerHTML = sk + sk;
-$("#grid").innerHTML = C.work.map(w => w.src
-  ? `<div class="ph"><img loading="lazy" src="${w.src}" alt="${w.title}"><span class="cap">${w.title}</span></div>`
-  : `<div class="ph empty"><span>${w.title}<br>ADD YOUR PHOTO</span></div>`).join("");
+const items = C.work.filter(w => w.src).map(w => `<figure><img loading="lazy" src="${w.src}" alt="${w.title}" draggable="false"><figcaption>${w.title}</figcaption></figure>`).join("");
+$("#mtrack").innerHTML = items ? items + items : `<div class="empty">Add photos to CONTENT.work</div>`;
+$("#marquee").style.setProperty("--dur", Math.max(40, C.work.length * 9) + "s"); // bigger number = slower
+$("#roles").innerHTML = C.roles.map(r => `<li>${r[0]} <span>| ${r[1]}</span></li>`).join("");
+const driveId = u => (String(u).match(/\/d\/([\w-]+)/) || String(u).match(/[?&]id=([\w-]+)/) || [])[1];
+$("#vgrid").innerHTML = C.videos.map(v => { const id = driveId(v.drive); return id ? `<div class="vcard" data-id="${id}" style="background-image:url('https://drive.google.com/thumbnail?id=${id}&sz=w800')"><div class="play"><i>▶</i></div><span class="t">${v.title}</span></div>` : ""; }).join("");
+$("#vgrid").addEventListener("click", e => { const c = e.target.closest(".vcard"); if (!c || c.querySelector("iframe")) return; c.innerHTML = `<iframe src="https://drive.google.com/file/d/${c.dataset.id}/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>`; });
+$("#cgrid").innerHTML = C.corporate.map(p => `<figure><img loading="lazy" src="${p.src}" alt="${p.title}"><figcaption>${p.title}</figcaption></figure>`).join("");
+$("#driveBtn").href = C.driveFolder;
 $("#steps").innerHTML = C.steps.map((s, i) => `<li><b>0${i + 1}</b><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join("");
 $("#bio").innerHTML = C.bio.map(p => `<p>${p}</p>`).join("");
 $("#strengths").innerHTML = C.strengths.map(s => `<span>${s}</span>`).join("");
@@ -134,11 +177,11 @@ if (!touch && !reduce) {
     lens.style.left = lens.style.top = "0"; lens.style.margin = "0";
     if (Math.abs(tx - x) + Math.abs(ty - y) + Math.abs(tr - r) > .3 || tr > 0) requestAnimationFrame(step); else run = false;
   }
-  f.addEventListener("pointerenter", e => { set(e); tr = rect().width * .2; go(); });
+  f.addEventListener("pointerenter", e => { set(e); tr = rect().width * .42; go(); });
   f.addEventListener("pointermove", e => { set(e); go(); });
   f.addEventListener("pointerleave", () => { tr = 0; go(); });
-  f.addEventListener("pointerdown", e => { set(e); tr = rect().width * .32; go(); });
-  addEventListener("pointerup", () => { if (tr) { tr = rect().width * (touch ? 0 : .2); go(); } });
+  f.addEventListener("pointerdown", e => { set(e); tr = rect().width * 1.8; go(); });
+  addEventListener("pointerup", () => { if (tr) { tr = rect().width * (touch ? 0 : .42); go(); } });
 })();
 
 /* ---- EFFECT 1: hanging stretchy ID card (Verlet rope) ---- */
@@ -212,26 +255,31 @@ let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() 
   const pill = $("#gooLink"); let frame, ready = false;
   if (touch || innerWidth < 820 || localStorage.getItem("goo-off") === "1") return;
   const load = () => {
-    // speed test: median of 5 frames > 10 ms -> remove iframe, remember in localStorage
-    const t = []; let last = performance.now(), n = 0;
+    const t = []; let last = performance.now(), n = 0;   // speed test: slow frames -> keep the CSS pill
     (function m() { const now = performance.now(); t.push(now - last); last = now;
-      if (++n < 6) return requestAnimationFrame(m);
+      if (++n < 7) return requestAnimationFrame(m);
       const med = t.slice(1).sort((a, b) => a - b)[2];
-      if (med > 10) { localStorage.setItem("goo-off", "1"); return; }
-      fetch("collab/venom.html", { method: "HEAD" }).then(r => { if (r.ok) mount(); }).catch(() => {});
+      if (med > 14) { localStorage.setItem("goo-off", "1"); return; }
+      mount();
     })();
   };
   function mount() {
-    frame = document.createElement("iframe"); frame.src = "collab/venom.html"; frame.title = ""; frame.setAttribute("aria-hidden", "true"); frame.loading = "lazy";
+    frame = document.createElement("iframe");
+    frame.src = "collab/venom.html?label=" + encodeURIComponent(C.collabLabel);
+    frame.title = ""; frame.setAttribute("aria-hidden", "true");
     $("#goo").prepend(frame);
-    const send = (type, e) => frame.contentWindow?.postMessage({ type, x: e.clientX, y: e.clientY, rect: frame.getBoundingClientRect().toJSON() }, "*");
-    addEventListener("pointermove", e => ready && send("pointermove", e), { passive: true });
-    addEventListener("click", e => { if (ready && e.target.closest("#gooLink")) send("click", e); });
+    const send = (t, e) => { const r = frame.getBoundingClientRect(); frame.contentWindow?.postMessage({ venom: "ptr", t, x: e.clientX - r.left, y: e.clientY - r.top, pt: e.pointerType }, "*"); };
+    addEventListener("pointermove", e => ready && send("move", e), { passive: true });
+    addEventListener("pointerdown", e => ready && send("down", e));
+    addEventListener("pointerup", e => ready && send("up", e));
+    document.documentElement.addEventListener("pointerleave", () => frame.contentWindow?.postMessage({ venom: "ptr", t: "leave" }, "*"));
     addEventListener("message", e => {
-      if (e.source !== frame.contentWindow) return;
-      if (e.data?.type === "ready") { ready = true; pill.classList.add("ghosted"); }   // real link stays over the pill
+      if (e.source !== frame.contentWindow || !e.data) return;
+      const d = e.data;
+      if (d.venom === "ready") { ready = true; pill.classList.add("ghosted"); }
+      if (d.venom === "layout") { pill.style.width = d.hw * 2 + "px"; pill.style.height = d.hh * 2 + "px"; pill.style.padding = "0"; }
+      if (d.venom === "engaged") document.body.classList.toggle("engaged", d.on);
     });
-    document.addEventListener("visibilitychange", () => frame.contentWindow?.postMessage({ type: "visibility", hidden: document.hidden }, "*"));
   }
   setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(load) : load()), 3500);
 })();
